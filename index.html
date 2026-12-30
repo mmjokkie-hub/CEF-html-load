@@ -2,48 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Fury RP - Loading</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-#screen{position:fixed;inset:0;background:#000;display:grid;place-items:center}
-video{width:100%;height:100%;object-fit:contain;background:#000}
-#fallback{display:none;color:#fff;font:16px Arial,sans-serif;text-align:center;padding:24px}
+#screen{position:fixed;inset:0;width:100vw;height:100vh;background:#000;overflow:hidden}
+#intro{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;background:#000}
+#fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#fff;background:#000;font:600 16px system-ui,Arial,sans-serif;text-align:center;padding:24px}
 </style>
 </head>
 <body>
 <main id="screen">
-  <video id="intro" autoplay muted playsinline preload="auto">
+  <video id="intro" autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture>
     <source src="./loading.mp4" type="video/mp4">
   </video>
-  <div id="fallback">Loading Fury RP…</div>
+  <div id="fallback">Entering Fury RP…</div>
 </main>
 <script>
-(() => {
-  const AUTH_URL = "https://ais-pre-p7uzvam2nnxq3wyy6in3pp-634360470977.europe-west1.run.app/survival-roleplay.html";
-  const video = document.getElementById("intro");
-  const fallback = document.getElementById("fallback");
-  let continued = false;
-  function continueToAuth() {
-    if (continued) return;
-    continued = true;
-    window.location.replace(AUTH_URL);
-  }
-  video.addEventListener("ended", continueToAuth, {once:true});
-  video.addEventListener("error", () => {
-    video.style.display = "none";
-    fallback.style.display = "block";
-    setTimeout(continueToAuth, 1200);
-  }, {once:true});
-  video.play().catch(() => {
-    video.muted = true;
-    video.play().catch(() => {
-      video.style.display = "none";
-      fallback.style.display = "block";
-      setTimeout(continueToAuth, 1200);
-    });
-  });
+(()=>{
+ const AUTH_URL="https://ais-pre-p7uzvam2nnxq3wyy6in3pp-634360470977.europe-west1.run.app/survival-roleplay.html";
+ const video=document.getElementById('intro');
+ const fallback=document.getElementById('fallback');
+ let moved=false;
+ function enter(){if(moved)return;moved=true;video.pause();window.location.replace(AUTH_URL);}
+ video.addEventListener('ended',enter,{once:true});
+ video.addEventListener('error',enter,{once:true});
+ const play=()=>video.play().catch(()=>{video.muted=true;video.play().catch(enter);});
+ if(video.readyState>=2)play();else video.addEventListener('canplay',play,{once:true});
+ // Guard against a stalled decoder/download without adding a long transition delay.
+ setTimeout(()=>{if(!moved && video.readyState<2)enter();},12000);
 })();
 </script>
 </body>
