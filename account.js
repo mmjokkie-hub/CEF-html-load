@@ -107,7 +107,6 @@
  });
  byId('continueRegistration').addEventListener('click',()=>{
    if(password.value.length<6||password.value.length>32){passMessage.textContent='Password must be between 6 and 32 characters.';return;}
-   if(password.value!==confirm.value){passMessage.textContent='Your passwords do not match.';return;}
    passMessage.textContent='';
    accountFields.hidden=true;profileFields.hidden=false;
  });
@@ -123,24 +122,12 @@
  byId('finishRegistration').addEventListener('click',()=>{
    const n=Number(age.value);
    if(!Number.isInteger(n)||n<18||n>80){profileMessage.textContent='Age must be between 18 and 80.';return;}
-   profileMessage.textContent='Creating test registration...';
-   // TEST ONLY: generate a temporary 10-character code locally until Pawn supplies the real code.
-   const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-   let testCode='';
-   if(window.crypto&&window.crypto.getRandomValues){
-     const bytes=new Uint8Array(10);window.crypto.getRandomValues(bytes);
-     for(const byte of bytes)testCode+=alphabet[byte%alphabet.length];
-   }else{
-     for(let i=0;i<10;i++)testCode+=alphabet[Math.floor(Math.random()*alphabet.length)];
-   }
-   if(window.cef&&typeof window.cef.emit==='function'){
-     window.cef.emit('account_register_submit',JSON.stringify({password:password.value,age:n,gender,bio:bio.value,test_code:testCode}));
-   }
-   // Preview mode: show the code immediately so the registration flow can be tested without Pawn.
-   document.getElementById('oneTimeRecoveryCode').textContent=testCode;
-   const codeScreen=document.getElementById('recoveryCodeScreen');
-   codeScreen.classList.add('is-visible');codeScreen.setAttribute('aria-hidden','false');
-   profileMessage.textContent='';
+   // the server creates the account and shows the real recovery code
+   profileMessage.textContent='Creating your account...';
+   const hex=t=>Array.from(new TextEncoder().encode(t),x=>x.toString(16).padStart(2,'0')).join('');
+   if(window.srpProfileOnly){window.cef.emit('account_profile_submit',n+';'+gender+';'+hex(bio.value));return;}
+   if(window.cef&&typeof window.cef.emit==='function')
+     window.cef.emit('account_register_submit','h'+hex(password.value)+';'+n+';'+gender+';'+hex(bio.value));
  });
 })();
 
@@ -231,5 +218,40 @@ window.addEventListener('load',function(){
  document.getElementById('banAcknowledge').addEventListener('click',()=>{
    screen.classList.remove('is-visible');screen.setAttribute('aria-hidden','true');
    if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_ban_acknowledged','');
+ });
+})();
+
+// The server says whether this player must log in or register.
+(function(){
+ const byId=id=>document.getElementById(id);
+ const c=byId('confirmPassword'); if(c){const box=c.closest('label')||c; box.style.display='none';}
+ if(!window.cef||typeof window.cef.on!=='function')return;
+ window.cef.on('auth_state',function(isRegister,name,error){
+   const reg=Number(isRegister)===1, text=String(error||'').replace(/\{[0-9A-Fa-f]{6}\}/g,'').trim();
+   ['welcomeScreen','loginScreen','registerScreen'].forEach(id=>{
+     const el=byId(id), on=id===(reg?'registerScreen':'loginScreen'); if(!el)return;
+     el.classList.toggle('is-visible',on); el.setAttribute('aria-hidden',on?'false':'true');
+   });
+   const who=byId('registerPlayerName'); if(who)who.textContent=name;
+   const msg=byId(reg?'registerPasswordMessage':'formMessage'); if(msg)msg.textContent=text;
+   if(reg&&text){byId('registerAccountFields').hidden=false;byId('registerProfileFields').hidden=true;}
+ });
+})();
+
+// Real recovery code from the server, and the profile step for old accounts.
+(function(){
+ const byId=id=>document.getElementById(id);
+ if(!window.cef||typeof window.cef.on!=='function')return;
+ const show=(id,on)=>{const el=byId(id);if(!el)return;el.classList.toggle('is-visible',on);el.setAttribute('aria-hidden',on?'false':'true');};
+ window.cef.on('auth_code',function(code){
+   byId('oneTimeRecoveryCode').textContent=String(code);
+   show('registerScreen',false);show('recoveryCodeScreen',true);
+ });
+ window.cef.on('auth_profile',function(name){
+   window.srpProfileOnly=true;
+   ['welcomeScreen','loginScreen'].forEach(id=>show(id,false));show('registerScreen',true);
+   byId('registerAccountFields').hidden=true;byId('registerProfileFields').hidden=false;
+   ['backToAccount','registerBack'].forEach(id=>{const b=byId(id);if(b)b.style.display='none';});
+   const who=byId('registerPlayerName');if(who)who.textContent=name;
  });
 })();
