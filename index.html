@@ -1,38 +1,166 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Fury RP - Loading</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-#screen{position:fixed;inset:0;width:100vw;height:100vh;background:#000;overflow:hidden}
-#intro{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;background:#000}
-#fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#fff;background:#000;font:600 16px system-ui,Arial,sans-serif;text-align:center;padding:24px}
-</style>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080a0d"><title>Survival Roleplay — Account</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<main id="screen">
-  <video id="intro" autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture>
-    <source src="./loading.mp4" type="video/mp4">
-  </video>
-  <div id="fallback">Entering Fury RP…</div>
-</main>
-<script>
-(()=>{
- const AUTH_URL="https://ais-pre-p7uzvam2nnxq3wyy6in3pp-634360470977.europe-west1.run.app/survival-roleplay.html";
- const video=document.getElementById('intro');
- const fallback=document.getElementById('fallback');
- let moved=false;
- function enter(){if(moved)return;moved=true;video.pause();window.location.replace(AUTH_URL);}
- video.addEventListener('ended',enter,{once:true});
- video.addEventListener('error',enter,{once:true});
- const play=()=>video.play().catch(()=>{video.muted=true;video.play().catch(enter);});
- if(video.readyState>=2)play();else video.addEventListener('canplay',play,{once:true});
- // Guard against a stalled decoder/download without adding a long transition delay.
- setTimeout(()=>{if(!moved && video.readyState<2)enter();},12000);
-})();
-</script>
-</body>
-</html>
+<div class="srp-background-slideshow" aria-hidden="true">
+  <div class="srp-bg-slide srp-bg-one"></div>
+  <div class="srp-bg-slide srp-bg-two"></div>
+  <div class="srp-bg-slide srp-bg-three"></div>
+  <div class="srp-bg-shade"></div>
+</div>
+<main class="welcome" id="welcomeScreen" aria-labelledby="welcome-title">
+<div class="scene" aria-hidden="true"><div class="scene__glow scene__glow--one"></div><div class="scene__glow scene__glow--two"></div><div class="scene__horizon"></div><div class="scene__grid"></div><div class="particles" id="particles"></div></div>
+<header class="topbar"><div class="brand-mark">S<span>RP</span></div><div class="brand-copy"><span class="brand-name">SURVIVAL <b>ROLEPLAY</b></span><span class="brand-caption">A WORLD TO REBUILD</span></div><div class="online-status"><i></i> ROLEPLAY WORLD</div></header>
+<section class="hero"><p class="eyebrow"><span></span> YOUR STORY STARTS HERE <span></span></p><p class="welcome-word">WELCOME TO</p><h1 id="welcome-title">SURVIVAL <em>ROLEPLAY</em></h1><p class="tagline">SURVIVE THE FALL. <strong>REBUILD THE KINGDOM.</strong></p>
+<div class="loading-panel" aria-live="polite"><div class="loader-ring" id="loaderRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="52"></circle><circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"></circle></svg><div class="ring-center"><strong id="loadingPercent">0%</strong><span>LOADING</span></div></div><p class="loading-status" id="loadingStatus">Preparing your world...</p></div>
+<button class="start-button is-hidden" id="getStarted" type="button" disabled><span>GET STARTED</span><b aria-hidden="true">→</b></button><p class="hint" id="hint">PLEASE WAIT WHILE WE PREPARE YOUR EXPERIENCE</p></section>
+<footer class="footer"><span>EXPLORE · SURVIVE · BUILD</span><span class="footer-version">ACCOUNT PORTAL <i>•</i> 01</span></footer></main>
+
+<section class="account-screen" id="loginScreen" aria-hidden="true">
+<div class="srp-slide-arrows" aria-label="Background slideshow controls">
+  <button type="button" id="srpPrevSlide" aria-label="Previous background">‹</button>
+  <button type="button" id="srpNextSlide" aria-label="Next background">›</button>
+</div>
+<div class="srp-slide-dots" aria-label="Choose background">
+  <button type="button" class="active" data-slide="0" aria-label="Street view 1"></button>
+  <button type="button" data-slide="1" aria-label="Street view 2"></button>
+  <button type="button" data-slide="2" aria-label="Street view 3"></button>
+</div>
+<div class="srp-bottom-brand"><span class="srp-nigeria-flag">🇳🇬</span><span><b>Survival Roleplay</b><small>Nigeria RP Server</small></span></div>
+<div class="srp-quick-actions"><button type="button" aria-label="Discord">●</button><button type="button" aria-label="Settings">⚙</button></div>
+<div class="scene account-scene" aria-hidden="true"><div class="scene__glow scene__glow--one"></div><div class="scene__glow scene__glow--two"></div><div class="particles" id="loginParticles"></div></div>
+<header class="topbar"><div class="brand-mark">S<span>RP</span></div><div class="brand-copy"><span class="brand-name">SURVIVAL <b>ROLEPLAY</b></span><span class="brand-caption">ACCOUNT AUTHENTICATION</span></div><button class="back-button" id="backButton" type="button">← BACK</button></header>
+<div class="login-layout"><div class="login-intro"><p class="eyebrow">GOOD TO SEE YOU AGAIN</p><h2>WELCOME<br><em>BACK.</em></h2><p>Sign in to continue your story in Survival Roleplay.</p><div class="login-divider"></div><span class="small-note">EXISTING PLAYERS · SECURE ACCOUNT ACCESS</span></div>
+<form class="login-card" id="loginForm"><div class="card-kicker">PLAYER ACCOUNT</div><h3>LOGIN</h3><p class="card-subtitle">Your in-game name is already selected. Enter your password to continue.</p>
+<div class="player-identity"><span>PLAYER</span><strong id="playerName">YOUR IN-GAME NAME</strong></div>
+<label for="password">PASSWORD</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="show-password" id="togglePassword">SHOW</button></div>
+<div class="form-message" id="formMessage" aria-live="polite"></div><button class="login-button" type="submit">LOGIN TO SERVER <span>→</span></button>
+<p class="recovery-note">Forgot your password? <button type="button" id="forgotButton">Recover account</button></p><p class="register-note">NEW TO THE CITY? <button type="button" id="openRegister">CREATE ACCOUNT</button></p></form></div>
+<footer class="footer"><span>EXPLORE · SURVIVE · BUILD</span><span class="footer-version">EXISTING PLAYER LOGIN</span></footer>
+</section>
+
+
+<section class="account-screen registration-screen" id="registerScreen" aria-hidden="true">
+  <div class="register-game-hint">CHARACTER CREATION <span>·</span> USE THE GAME CONTROLS TO CHANGE SKIN</div>
+  <aside class="register-side-panel">
+    <div class="side-panel-top">
+      <div class="brand-mark">S<span>RP</span></div>
+      <div class="brand-copy"><span class="brand-name">SURVIVAL <b>ROLEPLAY</b></span><span class="brand-caption">CHARACTER REGISTRATION</span></div>
+      <button class="back-button" id="registerBack" type="button">✕</button>
+    </div>
+    <div class="side-panel-content">
+      <div class="card-kicker">NEW SURVIVOR</div>
+      <h3>CREATE YOUR PROFILE</h3>
+      <p class="card-subtitle">Your character is displayed in the game. Use the normal game controls to browse and preview skins.</p>
+      <div class="profile-step-line"><span class="step-dot active"></span><span>PROFILE DETAILS</span><span class="step-line"></span><span class="step-dot"></span><span>CONFIRM</span></div>
+      <div class="player-identity"><span>IN-GAME NAME</span><strong id="registerPlayerName">YOUR IN-GAME NAME</strong></div>
+      <div id="registerAccountFields">
+        <label for="registerPassword">CREATE PASSWORD <small>6–32 CHARACTERS</small></label>
+        <div class="register-password-wrap"><input id="registerPassword" type="password" minlength="6" maxlength="32" autocomplete="new-password" placeholder="Create your password"><button type="button" id="toggleRegisterPassword">SHOW</button></div>
+        <label for="confirmPassword">CONFIRM PASSWORD</label>
+        <input id="confirmPassword" type="password" minlength="6" maxlength="32" autocomplete="new-password" placeholder="Enter your password again">
+        <div class="form-message" id="registerPasswordMessage" aria-live="polite"></div>
+        <button class="login-button" id="continueRegistration" type="button">CONTINUE TO CHARACTER DETAILS <span>→</span></button>
+      </div>
+      <div id="registerProfileFields" hidden>
+      <div class="side-form-grid">
+        <div>
+          <label for="characterAge">CHARACTER AGE</label>
+          <input id="characterAge" type="number" min="18" max="80" placeholder="18–80">
+        </div>
+        <div>
+          <label>GENDER</label>
+          <div class="gender-options">
+            <button type="button" class="gender-choice selected" data-gender="0">MALE</button>
+            <button type="button" class="gender-choice" data-gender="1">FEMALE</button>
+          </div>
+        </div>
+      </div>
+      <label for="characterBio">CHARACTER BIO <small>OPTIONAL · MAX 100 CHARACTERS</small></label>
+      <textarea id="characterBio" maxlength="100" placeholder="Tell us a little about your character..."></textarea>
+      <div class="bio-count"><span id="bioCount">0</span>/100</div>
+      <div class="skin-status">
+        <div><span class="skin-status-label">SKIN SELECTION</span><strong>Use the in-game skin selector</strong><small>Preview and change your skin in the game world.</small></div>
+        <div class="skin-live-dot"></div>
+      </div>
+      <div class="form-message" id="profileMessage" aria-live="polite"></div>
+      <button class="login-button" id="finishRegistration" type="button">CONFIRM CHARACTER <span>→</span></button>
+      <button class="text-back" id="backToAccount" type="button">← BACK TO PASSWORD</button>
+      </div>
+    </div>
+    <div class="side-panel-footer"><span>SURVIVE THE FALL. REBUILD THE KINGDOM.</span><span>SRP · CHARACTER SETUP</span></div>
+  </aside>
+</section>
+
+
+
+<section class="account-screen recovery-code-screen" id="recoveryCodeScreen" aria-hidden="true">
+  <div class="recovery-code-card">
+    <div class="success-mark">✓</div>
+    <div class="card-kicker">REGISTRATION COMPLETE</div>
+    <h3>SAVE YOUR RECOVERY CODE</h3>
+    <p class="card-subtitle">Save this code somewhere safe. You will need it if you forget your password. It will not be shown again.</p>
+    <div class="one-time-code" id="oneTimeRecoveryCode">XXXXXXXXXX</div>
+    <button class="copy-code-button" id="copyRecoveryCode" type="button">COPY CODE</button>
+    <p class="form-message" id="recoveryCodeMessage" aria-live="polite"></p>
+    <button class="login-button" id="savedRecoveryCode" type="button">I SAVED MY CODE <span>→</span></button>
+  </div>
+</section>
+
+
+<section class="account-screen recovery-screen" id="recoveryScreen" aria-hidden="true">
+  <div class="scene account-scene" aria-hidden="true"><div class="scene__glow scene__glow--one"></div><div class="scene__glow scene__glow--two"></div></div>
+  <header class="topbar"><div class="brand-mark">S<span>RP</span></div><div class="brand-copy"><span class="brand-name">SURVIVAL <b>ROLEPLAY</b></span><span class="brand-caption">ACCOUNT RECOVERY</span></div><button class="back-button" id="recoveryBack" type="button">← BACK TO LOGIN</button></header>
+  <div class="recovery-layout">
+    <div class="recovery-intro"><p class="eyebrow">ACCOUNT SECURITY</p><h2>GET BACK<br><em>INTO THE CITY.</em></h2><p>Use the recovery code you saved when creating your account.</p></div>
+    <div class="recovery-card">
+      <section id="recoveryCodeStage">
+        <div class="card-kicker">STEP 01 · VERIFY ACCOUNT</div><h3>RECOVER ACCOUNT</h3>
+        <p class="card-subtitle">Enter the 10-character recovery code shown after registration.</p>
+        <label for="recoveryCodeInput">RECOVERY CODE</label>
+        <input id="recoveryCodeInput" type="text" maxlength="10" autocomplete="off" placeholder="ENTER 10-CHARACTER CODE">
+        <div class="form-message" id="recoveryMessage" aria-live="polite"></div>
+        <button class="login-button" id="verifyRecoveryCode" type="button">VERIFY RECOVERY CODE <span>→</span></button>
+      </section>
+      <section id="resetPasswordStage" hidden>
+        <div class="card-kicker">STEP 02 · NEW CREDENTIALS</div><h3>RESET PASSWORD</h3>
+        <p class="card-subtitle">Choose a new password for your account.</p>
+        <label for="newPassword">NEW PASSWORD</label>
+        <div class="password-wrap"><input id="newPassword" type="password" minlength="6" maxlength="32" placeholder="Create a new password"><button type="button" class="show-password" id="toggleNewPassword">SHOW</button></div>
+        <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label>
+        <input id="confirmNewPassword" type="password" minlength="6" maxlength="32" placeholder="Enter it again">
+        <div class="form-message" id="resetMessage" aria-live="polite"></div>
+        <button class="login-button" id="submitNewPassword" type="button">RESET PASSWORD <span>→</span></button>
+        <button class="text-back" id="backToRecoveryCode" type="button">← BACK TO RECOVERY CODE</button>
+      </section>
+      <section id="recoverySuccessStage" hidden>
+        <div class="success-mark">✓</div><div class="card-kicker">ACCOUNT SECURED</div><h3>PASSWORD UPDATED</h3>
+        <p class="card-subtitle">Your password reset was completed. Return to login.</p>
+        <button class="login-button" id="recoveryDone" type="button">BACK TO LOGIN <span>→</span></button>
+      </section>
+    </div>
+  </div>
+  <footer class="footer"><span>EXPLORE · SURVIVE · BUILD</span><span class="footer-version">ACCOUNT RECOVERY</span></footer>
+</section>
+
+
+<section class="account-screen ban-screen" id="banScreen" aria-hidden="true">
+  <div class="ban-backdrop"></div>
+  <div class="ban-card">
+    <div class="ban-symbol">!</div>
+    <div class="ban-kicker">SURVIVAL ROLEPLAY · ACCOUNT SECURITY</div>
+    <h2>ACCESS <em>DENIED</em></h2>
+    <p class="ban-lead">This account is currently banned.</p>
+    <div class="ban-detail">
+      <span>BAN DURATION</span>
+      <strong id="banDuration">PERMANENTLY</strong>
+    </div>
+    <div class="ban-reason">
+      <span>REASON</span>
+      <p id="banReason">No reason was provided.</p>
+    </div>
+    <p class="ban-note">If you believe this ban was issued in error, contact the server administration team.</p>
+    <button class="login-button" id="banAcknowledge" type="button">OK <span>→</span></button>
+  </div>
+</section>
+
+<script src="account.js"></script></body></html>

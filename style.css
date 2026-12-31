@@ -1,0 +1,528 @@
+:root {
+  color-scheme: dark;
+  --gold: #d9ad58;
+  --gold-light: #f4d48d;
+  --muted: #92949a;
+  --bg: #080a0d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+body { min-height: 100vh; overflow: hidden; color: #f5f3ef; }
+button { font: inherit; }
+.welcome { position: relative; min-height: 100svh; display: flex; flex-direction: column; isolation: isolate; overflow: hidden; padding: max(24px, env(safe-area-inset-top)) clamp(22px, 5vw, 72px) max(20px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 42%, #242019 0%, #111317 37%, #080a0d 76%); }
+.scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.scene::before { content: ""; position: absolute; inset: -8%; opacity: .35; background: linear-gradient(115deg, transparent 20%, rgba(217,173,88,.08) 48%, transparent 70%), radial-gradient(ellipse at 50% 85%, rgba(191,130,42,.22), transparent 45%); animation: atmosphere 12s ease-in-out infinite alternate; }
+.scene__glow { position: absolute; width: 48vw; height: 48vw; border-radius: 50%; filter: blur(70px); opacity: .12; background: #b78335; }
+.scene__glow--one { left: -22vw; top: 30%; animation: drift 16s ease-in-out infinite alternate; }
+.scene__glow--two { right: -25vw; top: -20%; opacity: .08; animation: drift 20s ease-in-out infinite alternate-reverse; }
+.scene__horizon { position: absolute; left: -10%; right: -10%; bottom: -27%; height: 62%; transform: perspective(480px) rotateX(58deg); transform-origin: top; background: linear-gradient(rgba(217,173,88,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(217,173,88,.10) 1px, transparent 1px); background-size: 58px 58px; mask-image: linear-gradient(to bottom, transparent, #000 20%, transparent 85%); animation: gridMove 18s linear infinite; }
+.scene__grid { position: absolute; inset: 0; opacity: .13; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 80px 80px; mask-image: radial-gradient(ellipse at center, black, transparent 75%); }
+.topbar { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; animation: fadeDown .9s both; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(217,173,88,.7); color: var(--gold-light); font-size: 14px; font-weight: 900; letter-spacing: -1px; transform: skew(-7deg); box-shadow: 0 0 24px rgba(217,173,88,.08), inset 0 0 18px rgba(217,173,88,.06); }
+.brand-mark span { color: #fff; font-size: 9px; margin-left: 1px; }
+.brand-copy { display: flex; flex-direction: column; gap: 3px; }
+.brand-name { font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+.brand-name b { color: var(--gold); }
+.brand-caption { color: #777a80; font-size: 8px; letter-spacing: 2.2px; }
+.online-status { margin-left: auto; color: #85888d; font-size: 9px; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; }
+.online-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.hero { width: min(100%, 760px); margin: auto; padding: 54px 0 66px; text-align: center; position: relative; }
+.eyebrow { color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: 3.5px; display: flex; align-items: center; justify-content: center; gap: 13px; opacity: 0; animation: fadeUp .8s .25s forwards; }
+.eyebrow span { width: 24px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.eyebrow span:last-child { transform: rotate(180deg); }
+.title-wrap { margin-top: 30px; }
+.welcome-word { margin: 0 0 8px; color: #b8b8b6; font-size: clamp(11px, 1.6vw, 14px); font-weight: 500; letter-spacing: clamp(5px, 1vw, 9px); opacity: 0; animation: fadeUp .9s .55s forwards; }
+h1 { margin: 0; font-size: clamp(48px, 10vw, 104px); font-weight: 900; letter-spacing: clamp(-5px, -.6vw, -1px); line-height: .98; text-shadow: 0 8px 50px rgba(0,0,0,.6); opacity: 0; animation: titleReveal 1.15s .8s cubic-bezier(.16,1,.3,1) forwards; }
+h1 em, h2 em { color: var(--gold-light); font-style: normal; text-shadow: 0 0 35px rgba(217,173,88,.24); }
+.gold-line { height: 1px; width: min(270px, 58%); margin: 26px auto 24px; background: linear-gradient(90deg, transparent, rgba(217,173,88,.8), transparent); position: relative; transform: scaleX(0); animation: lineIn .8s 1.4s forwards; }
+.gold-line span { position: absolute; width: 5px; height: 5px; background: var(--gold-light); transform: rotate(45deg); left: calc(50% - 2px); top: -2px; box-shadow: 0 0 12px var(--gold); }
+.tagline { margin: 0; font-size: clamp(14px, 2.4vw, 20px); line-height: 1.8; letter-spacing: 4px; color: #b9b9b7; opacity: 0; animation: fadeUp .8s 1.55s forwards; }
+.tagline strong { color: #f0ede6; font-weight: 700; }
+.intro { color: #777b82; font-size: 12px; letter-spacing: .5px; margin: 16px 0 30px; opacity: 0; animation: fadeUp .8s 1.8s forwards; }
+.start-button { min-width: 218px; height: 54px; padding: 0 22px 0 28px; border: 1px solid #d9ad58; background: linear-gradient(110deg, #b8863d, #e0b965 52%, #b78337); color: #111; display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; cursor: pointer; font-size: 11px; font-weight: 900; letter-spacing: 2.2px; box-shadow: 0 10px 35px rgba(180,129,49,.16); opacity: 0; animation: fadeUp .8s 2.05s forwards, buttonGlow 3s 3s infinite; transition: transform .25s, filter .25s, box-shadow .25s; }
+.start-button b { font-size: 21px; font-weight: 400; transition: transform .25s; }
+.start-button:hover { transform: translateY(-3px); filter: brightness(1.1); box-shadow: 0 14px 42px rgba(180,129,49,.28); }
+.start-button:hover b { transform: translateX(5px); }
+.start-button:active { transform: translateY(0) scale(.98); }
+.hint { margin: 14px 0 0; color: #656970; font-size: 8px; letter-spacing: 2px; opacity: 0; animation: fadeIn .8s 2.3s forwards; }
+.footer { display: flex; justify-content: space-between; gap: 16px; color: #62666c; font-size: 8px; letter-spacing: 2px; position: relative; z-index: 2; animation: fadeIn 1s 2s both; }
+.footer-version { color: #85817a; }
+.footer-version i { color: var(--gold); font-style: normal; padding: 0 5px; }
+.particle { position: absolute; bottom: -12px; width: 2px; height: 2px; border-radius: 50%; background: var(--gold-light); opacity: 0; box-shadow: 0 0 8px 2px rgba(217,173,88,.45); animation: rise var(--duration) linear var(--delay) infinite; left: var(--left); }
+.next-screen { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: rgba(6,8,11,.97); opacity: 0; visibility: hidden; transform: scale(1.04); transition: opacity .45s, transform .55s, visibility .45s; }
+.next-screen.is-visible { opacity: 1; visibility: visible; transform: scale(1); }
+.next-card { text-align: center; max-width: 440px; }
+.brand-mark--large { width: 62px; height: 62px; margin: 0 auto 30px; font-size: 19px; }
+.next-card .eyebrow { opacity: 1; }
+h2 { font-size: clamp(34px, 7vw, 58px); line-height: 1.12; letter-spacing: -1.5px; margin: 22px 0 14px; }
+.next-copy { color: var(--muted); line-height: 1.7; font-size: 13px; }
+.back-button { margin-top: 25px; background: transparent; border: 1px solid rgba(217,173,88,.5); color: var(--gold-light); padding: 12px 20px; letter-spacing: 2px; font-size: 10px; cursor: pointer; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes titleReveal { from { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes lineIn { to { transform: scaleX(1); } }
+@keyframes atmosphere { from { transform: scale(1) translateX(-1%); } to { transform: scale(1.12) translateX(1%); } }
+@keyframes drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(12vw,-7vh,0); } }
+@keyframes gridMove { from { background-position: 0 0; } to { background-position: 0 58px; } }
+@keyframes rise { 0% { opacity: 0; transform: translate3d(0,0,0) scale(.5); } 15% { opacity: .75; } 85% { opacity: .45; } 100% { opacity: 0; transform: translate3d(24px,-105vh,0) scale(1.5); } }
+@keyframes buttonGlow { 0%,100% { box-shadow: 0 10px 35px rgba(180,129,49,.16); } 50% { box-shadow: 0 10px 42px rgba(217,173,88,.32); } }
+@media (max-width: 560px) {
+  .welcome { padding-left: 20px; padding-right: 20px; }
+  .online-status { font-size: 7px; letter-spacing: 1px; }
+  .hero { padding: 42px 0 54px; }
+  .title-wrap { margin-top: 26px; }
+  .tagline { letter-spacing: 2.5px; }
+  .footer { font-size: 7px; letter-spacing: 1px; }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .hero { padding: 18px 0; }
+  .title-wrap { margin-top: 14px; }
+  h1 { font-size: clamp(42px, 8vw, 70px); }
+  .gold-line { margin: 15px auto; }
+  .intro { margin: 8px 0 16px; }
+  .start-button { height: 46px; }
+  .hint { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Landscape loading screen */
+.hero{width:min(100%,1100px);padding:clamp(18px,4vh,52px) 0}
+.welcome-word{margin-top:clamp(12px,3vh,30px)}
+h1{font-size:clamp(42px,7.3vw,96px)}
+.tagline{margin-top:clamp(12px,2.5vh,26px)}
+.loading-panel{width:min(460px,72vw);margin:clamp(20px,4vh,42px) auto 0;text-align:left;animation:fadeUp .8s .8s both}
+.loading-label{display:flex;justify-content:space-between;align-items:center;color:#e8e5df;font-size:clamp(10px,1.2vw,13px);font-weight:800;letter-spacing:2.5px}
+.loading-label strong{color:var(--gold-light);font-size:clamp(14px,1.5vw,18px);font-variant-numeric:tabular-nums}
+.progress-track{height:7px;margin-top:11px;overflow:hidden;background:rgba(255,255,255,.12);border:1px solid rgba(217,173,88,.25)}
+.progress-fill{width:0;height:100%;background:linear-gradient(90deg,#a8752b,var(--gold-light));box-shadow:0 0 15px rgba(244,212,141,.55);transition:width .12s linear}
+.loading-status{margin:9px 0 0;color:#85888d;font-size:10px;letter-spacing:1.5px;text-align:center}
+.start-button{margin-top:clamp(18px,3vh,30px)}
+.start-button.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px)}
+.start-button.is-ready{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .6s ease,transform .6s ease}
+.hint{margin-top:12px}
+@media (orientation:landscape) and (max-height:560px){.welcome{padding-top:14px;padding-bottom:12px}.hero{padding:8px 0}.welcome-word{margin-top:8px}.tagline{margin-top:8px}.loading-panel{margin-top:12px}.start-button{margin-top:12px;padding:14px 34px}.hint{margin-top:7px}}
+@media (orientation:portrait){.hero{padding:35px 0}h1{font-size:clamp(38px,10vw,70px)}.loading-panel{width:min(460px,84vw)}}
+
+/* Circular loading indicator */
+.loading-panel{width:auto;margin:clamp(18px,3vh,34px) auto 0;text-align:center}
+.loader-ring{position:relative;width:clamp(104px,12vw,142px);height:clamp(104px,12vw,142px);margin:0 auto;filter:drop-shadow(0 0 14px rgba(217,173,88,.12))}
+.loader-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.loader-ring circle{fill:none;stroke-width:5}
+.ring-track{stroke:rgba(255,255,255,.13)}
+.ring-progress{stroke:var(--gold-light);stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .18s linear;filter:drop-shadow(0 0 5px rgba(244,212,141,.65))}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ring-center strong{color:var(--gold-light);font-size:clamp(21px,2.2vw,29px);font-weight:800;font-variant-numeric:tabular-nums}
+.ring-center span{color:#9a9a98;font-size:8px;letter-spacing:2.5px;font-weight:800}
+.loading-status{margin:12px 0 0}
+@media (orientation:landscape) and (max-height:560px){.loader-ring{width:88px;height:88px}.loading-panel{margin-top:10px}.loading-status{margin-top:6px}}
+
+/* Existing-player login screen */
+.account-screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;min-height:100vh;padding:max(24px,env(safe-area-inset-top)) clamp(22px,5vw,72px) max(20px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#242019 0%,#111317 42%,#080a0d 80%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s}
+.account-screen.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.account-scene{z-index:0}
+.account-screen>.topbar,.login-layout,.account-screen>.footer{position:relative;z-index:1}
+.login-layout{width:min(1080px,100%);margin:auto;display:grid;grid-template-columns:1fr minmax(300px,430px);align-items:center;gap:clamp(35px,8vw,110px);padding:35px 0}
+.login-intro{text-align:left;max-width:480px}
+.login-intro .eyebrow{justify-content:flex-start;opacity:1;animation:none}
+.login-intro h2{font-size:clamp(48px,7vw,86px);line-height:.95;letter-spacing:-3px;margin:24px 0 18px;font-weight:900}
+.login-intro h2 em{font-style:normal;color:var(--gold-light)}
+.login-intro>p:not(.eyebrow){color:#a4a5a6;line-height:1.7;max-width:370px;font-size:clamp(13px,1.4vw,16px)}
+.login-divider{width:70px;height:2px;background:var(--gold);margin:30px 0 17px;box-shadow:0 0 15px #d9ad5844}
+.small-note{font-size:9px;letter-spacing:2px;color:#888}
+.login-card{padding:clamp(24px,3vw,38px);background:linear-gradient(145deg,rgba(27,29,32,.97),rgba(13,15,18,.97));border:1px solid rgba(217,173,88,.32);box-shadow:0 24px 80px #0008,inset 0 1px #ffffff0b}
+.card-kicker{color:var(--gold);font-size:9px;letter-spacing:2.5px;font-weight:800}
+.login-card h3{font-size:34px;letter-spacing:2px;margin:12px 0 5px}
+.card-subtitle{color:#92949a;font-size:12px;margin:0 0 26px}
+.login-card label{display:block;color:#c6c2b9;font-size:9px;font-weight:800;letter-spacing:1.8px;margin:17px 0 8px}
+.login-card input{width:100%;height:48px;padding:0 14px;color:#f5f3ef;background:#0a0c0f;border:1px solid #35383c;outline:none;font:inherit;font-size:13px}
+.login-card input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d9ad581c}
+.login-card input::placeholder{color:#666970}
+.password-wrap{position:relative}.password-wrap input{padding-right:65px}
+.show-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:1px;padding:8px}
+.login-button{width:100%;height:50px;margin-top:22px;border:1px solid #edca7d;background:linear-gradient(110deg,#a8752b,#e4bd70);color:#15120c;font-weight:900;font-size:11px;letter-spacing:1.8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:20px}
+.login-button span{font-size:18px}
+.recovery-note{text-align:center;color:#85888d;font-size:11px;margin:19px 0 0}
+.recovery-note button{border:0;background:none;color:var(--gold-light);font:inherit;cursor:pointer;text-decoration:underline}
+.form-message{min-height:15px;margin-top:12px;color:#e5b96a;font-size:11px}
+@media(max-width:700px){.login-layout{grid-template-columns:1fr;gap:18px;width:min(440px,100%);padding:18px 0}.login-intro{text-align:center}.login-intro .eyebrow{justify-content:center}.login-intro h2{font-size:42px;margin:10px 0}.login-intro>p:not(.eyebrow),.login-divider,.small-note{display:none}.login-card{padding:22px}.account-screen{overflow:auto}.account-screen>.footer{margin-top:auto}}
+@media(orientation:landscape) and (max-height:560px){.login-layout{gap:38px;padding:8px 0}.login-intro h2{font-size:48px;margin:12px 0}.login-card{padding:20px}.login-card h3{font-size:27px}.card-subtitle{margin-bottom:12px}.login-card label{margin:10px 0 6px}.login-card input{height:40px}.login-button{height:42px;margin-top:10px}.recovery-note{margin-top:9px}}
+
+
+/* Player name is supplied by the game; it is not an editable login field. */
+.player-identity{display:flex;flex-direction:column;gap:7px;margin:18px 0 20px;padding:13px 15px;border:1px solid rgba(213,166,78,.28);background:rgba(213,166,78,.07);border-radius:8px}
+.player-identity span{font-size:10px;letter-spacing:2px;color:#b99a62;font-weight:700}
+.player-identity strong{font-size:15px;letter-spacing:1px;color:#f4ead8;font-weight:700}
+
+/* New-player account and character profile setup */
+.register-note{text-align:center;color:#85888d;font-size:10px;letter-spacing:1px;margin:14px 0 0}
+.register-note button,.text-back{border:0;background:none;color:var(--gold-light);font:inherit;cursor:pointer;text-decoration:underline;letter-spacing:1px}
+.register-layout{width:min(1120px,100%);margin:auto;display:grid;grid-template-columns:minmax(240px,1fr) minmax(500px,650px);align-items:center;gap:clamp(28px,5vw,76px);padding:18px 0}
+.register-intro h2{font-size:clamp(42px,5.5vw,72px);line-height:.98;letter-spacing:-2.5px;margin:22px 0 16px}
+.register-intro h2 em{font-style:normal;color:var(--gold-light)}
+.register-intro>p:not(.eyebrow){max-width:350px;color:#a4a5a6;line-height:1.7;font-size:13px}
+.step-list{display:flex;gap:12px;margin-top:35px}
+.step{display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #34363a;color:#777;font-size:9px;letter-spacing:1.3px}
+.step b{color:#777}.step.active{border-color:#b88c45;background:#d9ad5812;color:#f0d18d}.step.active b{color:var(--gold-light)}
+.register-card{padding:clamp(20px,2.5vw,30px);background:linear-gradient(145deg,rgba(27,29,32,.98),rgba(13,15,18,.98));border:1px solid rgba(217,173,88,.32);box-shadow:0 24px 80px #0008}
+.register-stage[hidden]{display:none}
+.register-card h3{font-size:29px;letter-spacing:1.5px;margin:10px 0 5px}
+.register-card label{display:block;color:#c6c2b9;font-size:9px;font-weight:800;letter-spacing:1.7px;margin:14px 0 7px}
+.register-card label small{color:#8e8f91;font-weight:600;margin-left:7px}
+.register-card input,.register-card textarea{width:100%;height:43px;padding:0 12px;color:#f5f3ef;background:#0a0c0f;border:1px solid #35383c;outline:none;font:inherit;font-size:12px}
+.register-card textarea{height:74px;padding:11px;resize:none;line-height:1.5}
+.register-card input:focus,.register-card textarea:focus{border-color:var(--gold)}
+.register-card input::placeholder,.register-card textarea::placeholder{color:#666970}
+.register-card .player-identity{margin:14px 0}
+.register-card .login-button{margin-top:12px;height:45px}
+.profile-grid{display:grid;grid-template-columns:1fr 210px;gap:18px}
+.gender-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gender-choice{height:39px;background:#0a0c0f;border:1px solid #393b3e;color:#ddd;font-size:10px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.gender-choice.selected{background:linear-gradient(110deg,#a8752b,#e4bd70);border-color:#edca7d;color:#15120c}
+.skin-panel{border:1px solid rgba(217,173,88,.25);background:#0a0c0f;padding:12px;display:flex;flex-direction:column;align-items:center}
+.skin-preview{height:170px;width:100%;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#51402a 0%,#1a1a1a 45%,#0d0f12 80%)}
+.avatar-silhouette{position:relative;width:90px;height:145px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 0 14px #d9ad5830)}
+.avatar-head{width:42px;height:48px;border-radius:45% 45% 40% 40%;background:linear-gradient(90deg,#39332d,#9b8060 50%,#3c342d);border:1px solid #b89b70}
+.avatar-body{margin-top:4px;width:83px;height:92px;border-radius:24px 24px 8px 8px;background:linear-gradient(90deg,#171a1e,#5d5140 50%,#171a1e);border:1px solid #8e744d}
+.preview-caption{position:absolute;bottom:7px;font-size:7px;letter-spacing:1.7px;color:#a9a19a}
+.skin-meta{text-align:center;margin-top:11px}.skin-meta span{display:block;font-size:7px;letter-spacing:1.5px;color:#8d8f93}.skin-meta strong{display:block;margin-top:5px;color:var(--gold-light);font-size:14px}.skin-meta small{display:block;color:#777;margin-top:3px;font-size:9px}
+.skin-controls{display:flex;gap:9px;margin-top:10px}.skin-controls button{width:42px;height:34px;background:#1b1d20;border:1px solid #9d783e;color:var(--gold-light);font-size:24px;cursor:pointer}
+.skin-hint{font-size:8px;line-height:1.4;color:#777;text-align:center;margin:8px 0 0}
+.bio-count{text-align:right;color:#888;font-size:9px;margin-top:4px}
+.text-back{display:block;margin:12px auto 0;font-size:9px;text-decoration:none}
+@media(max-width:760px){.register-layout{grid-template-columns:1fr;gap:12px;width:min(650px,100%);padding:10px 0}.register-intro{text-align:center}.register-intro h2{font-size:34px;margin:8px 0}.register-intro>p:not(.eyebrow),.step-list{display:none}.register-card{padding:18px}.profile-grid{grid-template-columns:1fr 160px}.skin-preview{height:145px}.avatar-silhouette{transform:scale(.85)}}
+@media(orientation:landscape) and (max-height:620px){.register-layout{gap:28px;padding:5px 0}.register-intro h2{font-size:42px;margin:12px 0}.register-card{padding:16px 22px}.register-card h3{font-size:24px}.register-card label{margin:9px 0 5px}.register-card input{height:36px}.register-card textarea{height:54px}.skin-preview{height:125px}.avatar-silhouette{transform:scale(.78)}.register-card .login-button{height:38px;margin-top:8px}.step-list{margin-top:18px}}
+
+/* Hybrid character creator: transparent CEF side panel over the live GTA game view. */
+.registration-screen{background:transparent!important;pointer-events:none;display:none;align-items:stretch;justify-content:flex-end;padding:0!important}
+.registration-screen.is-visible{display:flex!important}
+.register-game-hint{position:absolute;left:4%;top:5%;color:rgba(240,225,194,.78);font-size:10px;letter-spacing:2px;text-shadow:0 2px 8px #000;pointer-events:none}
+.register-game-hint span{color:var(--gold-light);padding:0 7px}
+.register-side-panel{pointer-events:auto;width:min(410px,42vw);height:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;background:linear-gradient(145deg,rgba(13,15,18,.88),rgba(10,11,13,.78));border-left:1px solid rgba(218,176,96,.48);box-shadow:-18px 0 65px rgba(0,0,0,.3);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);color:#f5f0e6}
+.side-panel-top{display:flex;align-items:center;gap:11px;padding:20px 22px 17px;border-bottom:1px solid rgba(218,176,96,.2)}
+.side-panel-top .brand-mark{flex:none}.side-panel-top .brand-copy{flex:1}
+.side-panel-top .back-button{position:static;width:32px;height:32px;min-width:32px;border:1px solid #806239;background:#171719;color:#e5c17e;cursor:pointer}
+.side-panel-content{padding:24px 25px 18px;flex:1}
+.side-panel-content h3{font-size:25px;line-height:1.1;letter-spacing:1.2px;margin:9px 0 7px}
+.side-panel-content .card-subtitle{font-size:11px;line-height:1.55;color:#b5b0a7;margin-bottom:19px}
+.profile-step-line{display:flex;align-items:center;gap:8px;color:#c3b18c;font-size:8px;letter-spacing:1.2px;margin:0 0 18px}
+.step-dot{width:7px;height:7px;border-radius:50%;background:#4b4b4b}.step-dot.active{background:#e1b75e;box-shadow:0 0 9px #e1b75e}
+.step-line{height:1px;background:#635139;flex:1}
+.side-panel-content .player-identity{margin:0 0 17px;padding:11px 13px;background:rgba(220,178,96,.08);border:1px solid rgba(220,178,96,.23);border-radius:5px}
+.side-panel-content .player-identity span,.side-panel-content label{font-size:8px;letter-spacing:1.4px}
+.side-panel-content .player-identity strong{font-size:13px}
+.side-form-grid{display:grid;grid-template-columns:105px 1fr;gap:12px}
+.side-panel-content label{display:block;color:#d0c8b9;font-weight:800;margin:12px 0 7px}
+.side-panel-content label small{display:block;color:#8e8b84;font-size:7px;margin-top:4px;letter-spacing:.8px}
+.side-panel-content input,.side-panel-content textarea{box-sizing:border-box;width:100%;height:39px;padding:0 10px;border:1px solid rgba(207,177,119,.28);border-radius:3px;background:rgba(4,5,6,.55);color:#fff;font:inherit;font-size:11px;outline:none}
+.side-panel-content textarea{height:75px;padding:10px;resize:none;line-height:1.45}
+.side-panel-content input:focus,.side-panel-content textarea:focus{border-color:#d9ad58}
+.side-panel-content .gender-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side-panel-content .gender-choice{height:39px;font-size:8px;border-radius:3px;background:rgba(5,6,7,.55);border:1px solid rgba(207,177,119,.3);color:#ddd}
+.side-panel-content .gender-choice.selected{background:linear-gradient(110deg,#a8752b,#e4bd70);color:#17120a}
+.side-panel-content .bio-count{text-align:right;color:#aaa;font-size:8px;margin-top:4px}
+.skin-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding:12px;border:1px solid rgba(218,176,96,.25);background:rgba(218,176,96,.07);border-radius:4px}
+.skin-status-label{display:block;font-size:7px;letter-spacing:1.4px;color:#c4a66d;margin-bottom:5px}
+.skin-status strong{display:block;font-size:10px;color:#f4e4c2}.skin-status small{display:block;font-size:8px;color:#aaa;margin-top:4px}
+.skin-live-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#d9ad58;box-shadow:0 0 12px #d9ad58}
+.side-panel-content .login-button{height:43px;width:100%;margin-top:16px;font-size:10px}
+.side-panel-content .text-back{font-size:8px;margin-top:13px}
+.side-panel-footer{display:flex;justify-content:space-between;gap:8px;padding:12px 20px;border-top:1px solid rgba(218,176,96,.18);color:#8f826b;font-size:7px;letter-spacing:.7px}
+@media(max-width:700px){.register-side-panel{width:min(390px,86vw)}.register-game-hint{left:3%;top:3%;font-size:8px;max-width:45%}.side-panel-content{padding:17px 18px}.side-panel-top{padding:14px 18px}.side-panel-content h3{font-size:21px}}
+@media(max-height:560px){.side-panel-top{padding:10px 18px}.side-panel-content{padding:12px 18px}.side-panel-content h3{font-size:20px;margin:5px 0}.side-panel-content .card-subtitle{margin-bottom:10px}.profile-step-line{margin-bottom:10px}.side-panel-content label{margin:8px 0 5px}.side-panel-content textarea{height:54px}.skin-status{margin-top:10px;padding:8px}.side-panel-content .login-button{margin-top:10px;height:37px}}
+
+/* Registration password step */
+.register-password-wrap{display:flex;gap:7px;align-items:stretch}
+.register-password-wrap input{flex:1;min-width:0}
+.register-password-wrap button{padding:0 12px;border:1px solid rgba(207,177,119,.35);background:rgba(7,8,9,.72);color:#e4c17e;font-size:8px;font-weight:800;letter-spacing:1px;cursor:pointer}
+#registerAccountFields .login-button{margin-top:15px}
+#registerProfileFields[hidden],#registerAccountFields[hidden]{display:none!important}
+
+/* Account recovery and password reset */
+.recovery-screen{background:radial-gradient(ellipse at 70% 45%,rgba(145,103,43,.12),transparent 48%),#090a0c}
+.recovery-layout{width:min(1040px,100%);margin:auto;display:grid;grid-template-columns:1fr minmax(360px,470px);align-items:center;gap:clamp(35px,7vw,100px);padding:20px 0}
+.recovery-intro h2{font-size:clamp(42px,5vw,68px);line-height:.98;letter-spacing:-2px;margin:22px 0 15px}
+.recovery-intro h2 em{font-style:normal;color:var(--gold-light)}
+.recovery-intro>p:not(.eyebrow){max-width:360px;color:#a7a5a1;font-size:13px;line-height:1.7}
+.recovery-card{padding:clamp(23px,3vw,34px);background:linear-gradient(145deg,rgba(27,29,32,.98),rgba(12,14,16,.98));border:1px solid rgba(217,173,88,.32);box-shadow:0 24px 80px #0008}
+.recovery-card h3{font-size:27px;letter-spacing:1.3px;margin:10px 0 6px}
+.recovery-card .card-subtitle{font-size:11px;line-height:1.6;color:#aaa;margin-bottom:20px}
+.recovery-card label{display:block;color:#d0c8b9;font-size:9px;font-weight:800;letter-spacing:1.6px;margin:14px 0 7px}
+.recovery-card input{box-sizing:border-box;width:100%;height:44px;padding:0 12px;background:#090b0e;border:1px solid #3a3b3d;color:#fff;font:inherit;font-size:12px;outline:none}
+.recovery-card input:focus{border-color:var(--gold)}
+.recovery-card input::placeholder{color:#666}
+.recovery-card .login-button{width:100%;height:45px;margin-top:17px}
+.recovery-card [hidden]{display:none!important}
+.success-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #c69d56;border-radius:50%;color:#e4c17e;font-size:25px;margin-bottom:18px}
+.recovery-card .text-back{display:block;margin:14px auto 0;border:0;background:none;color:var(--gold-light);font-size:9px;letter-spacing:1px;cursor:pointer}
+@media(max-width:760px){.recovery-layout{grid-template-columns:1fr;gap:15px;width:min(500px,100%);padding:10px 0}.recovery-intro{text-align:center}.recovery-intro h2{font-size:34px;margin:8px 0}.recovery-intro>p:not(.eyebrow){display:none}.recovery-card{padding:20px}}
+@media(orientation:landscape) and (max-height:620px){.recovery-layout{gap:35px;padding:5px 0}.recovery-intro h2{font-size:40px;margin:12px 0}.recovery-card{padding:18px 24px}.recovery-card h3{font-size:23px}.recovery-card .card-subtitle{margin-bottom:12px}.recovery-card label{margin:9px 0 5px}.recovery-card input{height:37px}.recovery-card .login-button{height:39px;margin-top:10px}}
+
+/* One-time recovery code shown immediately after successful account registration */
+.recovery-code-screen{background:radial-gradient(ellipse at 50% 45%,rgba(145,103,43,.16),transparent 52%),rgba(5,6,8,.97);align-items:center;justify-content:center}
+.recovery-code-card{width:min(470px,90vw);padding:34px;background:linear-gradient(145deg,#1b1d20,#0c0e10);border:1px solid rgba(217,173,88,.42);box-shadow:0 25px 90px #000b;text-align:center}
+.recovery-code-card .success-mark{margin:0 auto 18px}
+.recovery-code-card h3{font-size:25px;letter-spacing:1.2px;margin:12px 0}
+.recovery-code-card .card-subtitle{font-size:11px;line-height:1.7;color:#aaa}
+.one-time-code{margin:23px 0 12px;padding:18px 10px;border:1px dashed #b88c45;background:#090b0d;color:#f0d08b;font-size:clamp(22px,5vw,31px);font-weight:800;letter-spacing:5px;overflow-wrap:anywhere}
+.copy-code-button{padding:10px 20px;background:transparent;border:1px solid #94703d;color:#e3c17d;font-size:9px;letter-spacing:1.5px;font-weight:800;cursor:pointer}
+.recovery-code-card .login-button{width:100%;height:45px;margin-top:15px}
+@media(max-height:560px){.recovery-code-card{padding:18px}.one-time-code{margin:12px 0;padding:12px}.recovery-code-card .success-mark{width:34px;height:34px;margin-bottom:8px}}
+
+.recovery-code-screen{background:rgba(5,6,8,.97);align-items:center;justify-content:center;z-index:1000}
+.recovery-code-card{width:min(470px,90vw);padding:32px;background:linear-gradient(145deg,#1b1d20,#0c0e10);border:1px solid rgba(217,173,88,.42);box-shadow:0 25px 90px #000b;text-align:center}
+.recovery-code-card .success-mark{margin:0 auto 18px}
+.recovery-code-card h3{font-size:25px;letter-spacing:1.2px;margin:12px 0}
+.recovery-code-card .card-subtitle{font-size:11px;line-height:1.7;color:#aaa}
+.one-time-code{margin:22px 0 12px;padding:18px 8px;border:1px dashed #b88c45;background:#090b0d;color:#f0d08b;font-size:clamp(22px,5vw,31px);font-weight:800;letter-spacing:5px;overflow-wrap:anywhere}
+.copy-code-button{padding:10px 20px;background:transparent;border:1px solid #94703d;color:#e3c17d;font-size:9px;letter-spacing:1.5px;font-weight:800;cursor:pointer}
+.recovery-code-card .login-button{width:100%;height:45px;margin-top:15px}
+
+/* Banned account screen — based on Acc_ShowBan fields in s1_account.pwn */
+.ban-screen{z-index:1100;display:none;align-items:center;justify-content:center;background:rgba(5,6,8,.97);padding:20px}
+.ban-screen.is-visible{display:flex!important}
+.ban-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(166,53,47,.16),transparent 60%)}
+.ban-card{position:relative;width:min(480px,92vw);padding:clamp(24px,4vw,38px);background:linear-gradient(145deg,rgba(29,25,25,.99),rgba(12,13,15,.99));border:1px solid rgba(224,91,79,.5);box-shadow:0 25px 90px #000b;text-align:center}
+.ban-symbol{width:54px;height:54px;margin:0 auto 17px;border:1px solid #d85c53;border-radius:50%;display:grid;place-items:center;color:#ef766c;font-size:31px;font-weight:800}
+.ban-kicker{font-size:8px;letter-spacing:1.8px;color:#a8a0a0}
+.ban-card h2{font-size:clamp(28px,5vw,38px);letter-spacing:1.5px;margin:13px 0 8px;color:#f2eeee}
+.ban-card h2 em{font-style:normal;color:#e36a60}
+.ban-lead{font-size:12px;color:#c2baba;margin:0 0 22px}
+.ban-detail,.ban-reason{text-align:left;padding:13px 15px;margin-top:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.ban-detail span,.ban-reason span{display:block;font-size:8px;letter-spacing:1.5px;color:#a59b9a;margin-bottom:7px}
+.ban-detail strong{font-size:13px;color:#f0d2a0;letter-spacing:.6px}
+.ban-reason p{font-size:12px;line-height:1.55;color:#f0eeee;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ban-note{font-size:9px;line-height:1.6;color:#8e8989;margin:17px 0 0}
+.ban-card .login-button{width:100%;height:43px;margin-top:19px}
+
+
+/* Nigerian streetscape background slideshow — cinematic, restrained and realistic */
+.srp-background-slideshow{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#080a0d;pointer-events:none}
+.srp-bg-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.035);animation:srpStreetSlide 30s infinite}
+.srp-bg-one{background-image:url("assets/backgrounds/nigeria-residential-road.webp");opacity:1;animation-delay:0s}
+.srp-bg-two{background-image:url("assets/backgrounds/nigeria-gated-houses.webp");animation-delay:10s}
+.srp-bg-three{background-image:url("assets/backgrounds/nigeria-city-road.webp");animation-delay:20s}
+.srp-bg-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.72),rgba(5,7,10,.48) 48%,rgba(5,7,10,.68)),linear-gradient(0deg,rgba(4,5,7,.58),rgba(4,5,7,.12) 55%,rgba(4,5,7,.42))}
+@keyframes srpStreetSlide{0%{opacity:0}5%{opacity:1}29%{opacity:1}34%{opacity:0}100%{opacity:0}}
+.welcome{background:transparent}
+.account-screen{background:rgba(5,7,10,.18)}
+.recovery-code-screen,.ban-screen{background:rgba(5,6,8,.78)}
+@media(prefers-reduced-motion:reduce){.srp-bg-slide{animation:none}.srp-bg-one{opacity:1}.srp-bg-two,.srp-bg-three{opacity:0}}
+
+
+/* v17 visibility fix: place slideshow above the page canvas and below UI */
+html,body{background:transparent!important}
+.srp-background-slideshow{z-index:0!important}
+.srp-bg-shade{z-index:1}
+.welcome,.account-screen{position:relative;z-index:2}
+.welcome>.topbar,.welcome>.hero,.welcome>.loading-panel,.welcome>.start-button,.welcome>.hint,.welcome>section,.welcome>footer{position:relative;z-index:2}
+.welcome>.scene{display:none!important}
+.account-screen{background:rgba(5,7,10,.20)!important}
+
+
+/* SURVIVAL ROLEPLAY — cinematic Nigerian login direction */
+:root{--srp-orange:#ed8a22;--srp-orange2:#ffad3c}
+.srp-background-slideshow{z-index:0!important;background:#090b0d}
+.srp-bg-slide{animation-duration:36s;transform:scale(1.055);filter:saturate(.88) contrast(1.04)}
+.srp-bg-one{background-position:center 55%}
+.srp-bg-two{background-position:center 52%}
+.srp-bg-three{background-position:center 50%}
+.srp-bg-shade{z-index:1;background:linear-gradient(90deg,rgba(5,7,10,.24),rgba(5,7,10,.12) 48%,rgba(5,7,10,.22)),linear-gradient(0deg,rgba(4,5,7,.38),rgba(4,5,7,.04) 50%,rgba(4,5,7,.26))}
+.account-screen{z-index:5!important;background:transparent!important;overflow:hidden}
+.account-screen>.scene{display:none!important}
+#loginScreen{align-items:center;justify-content:center;padding:0 20px 52px}
+#loginScreen>.topbar{position:absolute;top:0;left:0;right:0;height:1px;z-index:8;display:block}
+#loginScreen>.topbar .brand-mark,#loginScreen>.topbar .brand-copy{display:none}
+#loginScreen>.topbar .back-button{position:absolute;top:18px;right:22px;padding:8px 13px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.35);color:#fff;font-size:9px;letter-spacing:1px}
+.login-layout{position:relative;z-index:4;width:min(590px,92vw);display:block;margin:auto}
+.login-intro{display:none!important}
+.login-card{width:100%;box-sizing:border-box;padding:clamp(23px,3vw,36px);border-radius:22px;background:rgba(17,16,15,.78);border:1px solid rgba(237,138,34,.72);box-shadow:0 18px 70px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.login-card .card-kicker{display:none}
+.login-card h3{font-size:clamp(22px,2.3vw,28px);letter-spacing:.3px;text-align:center;margin:0 0 8px;color:#f7f4ef}
+.login-card h3:before{content:"♙";display:inline-block;color:var(--srp-orange2);font-size:28px;margin-right:13px;vertical-align:-2px}
+.login-card .card-subtitle{font-size:12px;line-height:1.5;text-align:center;color:#c6c0b9;margin:0 0 22px}
+.login-card .player-identity{display:none}
+.login-card label{display:block;margin:12px 0 7px;color:#d7d1c8;font-size:9px;letter-spacing:1.3px}
+.login-card .password-wrap{position:relative}
+.login-card input{box-sizing:border-box;width:100%;height:54px;padding:0 17px;border:1px solid rgba(255,255,255,.27);border-radius:13px;background:rgba(4,5,6,.64);color:#fff;font-size:14px;outline:none}
+.login-card input:focus{border-color:var(--srp-orange)}
+.login-card input::placeholder{color:#999}
+.login-card .show-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#d7d1c8;font-size:9px}
+.login-card .password-wrap input{padding-right:65px}
+.login-card .form-message{min-height:12px}
+.login-card .login-button{height:54px;margin-top:13px;border:1px solid #ffad3c;border-radius:13px;background:linear-gradient(100deg,#c96a0d,#ed8a22 52%,#b95c08);box-shadow:0 6px 20px rgba(209,105,14,.22);font-size:15px;letter-spacing:.5px;color:#fff}
+.login-card .login-button span{float:right;margin-right:12px;font-size:23px;line-height:14px}
+.recovery-note{text-align:right;margin:13px 0 18px!important;color:#ddd;font-size:11px!important}
+.recovery-note button,.register-note button{color:#ffad3c!important;text-decoration:underline;text-underline-offset:3px}
+.register-note{text-align:center;border-top:1px solid rgba(255,255,255,.14);padding-top:17px;margin:0!important;color:#c7c1ba;font-size:11px!important}
+.register-note button{font-weight:800}
+#loginScreen>.footer{position:absolute;left:0;right:0;bottom:0;z-index:6;height:42px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;background:rgba(4,5,7,.38);border-top:1px solid rgba(237,138,34,.42);font-size:10px;color:#e5e0d8}
+#loginScreen>.footer .footer-version{color:#e5e0d8}
+.srp-slide-arrows{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
+.srp-slide-arrows button{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.48);color:#fff;font-size:38px;line-height:35px;cursor:pointer;box-shadow:0 4px 18px #0006}
+.srp-slide-dots{position:absolute;z-index:7;bottom:59px;left:50%;transform:translateX(-50%);display:flex;gap:11px;padding:9px 15px;border-radius:20px;background:rgba(0,0,0,.48)}
+.srp-slide-dots button{width:9px;height:9px;border:0;border-radius:50%;padding:0;background:#bdbdbd;cursor:pointer}
+.srp-slide-dots button.active{background:var(--srp-orange);box-shadow:0 0 9px rgba(237,138,34,.8)}
+.srp-bottom-brand{position:absolute;left:28px;bottom:58px;z-index:7;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 2px 8px #000}
+.srp-nigeria-flag{font-size:34px}
+.srp-bottom-brand b,.srp-bottom-brand small{display:block}
+.srp-bottom-brand b{font-size:12px}.srp-bottom-brand small{font-size:10px;color:#d1cbc3;margin-top:3px}
+.srp-quick-actions{position:absolute;right:26px;bottom:56px;z-index:7;display:flex;gap:13px}
+.srp-quick-actions button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.5);color:#fff;font-size:21px}
+#registerScreen{background:rgba(4,5,7,.2)!important}
+.register-side-panel{background:rgba(15,15,15,.84)!important;border-color:rgba(237,138,34,.62)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.recovery-screen,.recovery-code-screen,.ban-screen{background:rgba(5,6,8,.62)!important;backdrop-filter:blur(3px)}
+@media(max-width:700px){
+ #loginScreen{padding:0 18px 54px}
+ .login-layout{width:min(510px,94vw)}
+ .login-card{padding:22px 20px}
+ .login-card input{height:47px}
+ .login-card .login-button{height:48px}
+ .srp-slide-arrows{padding:0 5px}
+ .srp-slide-arrows button{width:36px;height:36px;font-size:29px;line-height:28px}
+ .srp-bottom-brand{left:13px;bottom:55px}
+ .srp-quick-actions{right:13px;bottom:54px}
+ .srp-quick-actions button{width:38px;height:38px}
+}
+@media(max-height:560px){
+ #loginScreen{padding-bottom:43px}
+ .login-card{padding:16px 24px}
+ .login-card .card-subtitle{margin-bottom:12px}
+ .login-card input{height:42px}
+ .login-card .login-button{height:44px;margin-top:8px}
+ .recovery-note{margin:8px 0 10px!important}
+ .register-note{padding-top:10px}
+ .srp-slide-dots{bottom:48px}
+ .srp-bottom-brand{bottom:48px}
+ .srp-quick-actions{bottom:47px}
+}
+
+/* Registration screen visibility/layout fix */
+#registerScreen.registration-screen.is-visible{
+  display:flex!important;
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  min-height:100vh!important;
+  z-index:20!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  background:rgba(4,5,7,.12)!important;
+}
+#registerScreen .register-side-panel{
+  position:relative!important;
+  z-index:21!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  width:min(430px,46vw)!important;
+  min-width:300px;
+  height:100%!important;
+  max-height:100vh!important;
+  overflow-y:auto!important;
+  margin-left:auto!important;
+  background:rgba(15,15,15,.90)!important;
+  border-left:1px solid rgba(237,138,34,.72)!important;
+  box-shadow:-18px 0 65px rgba(0,0,0,.42)!important;
+}
+#registerScreen .register-game-hint{z-index:22!important}
+#registerScreen .side-panel-content{display:block!important;visibility:visible!important;opacity:1!important}
+@media(max-width:700px){
+ #registerScreen .register-side-panel{width:min(440px,92vw)!important;min-width:0}
+}
+
+/* v20: all account screens must occupy the viewport when activated */
+.account-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:100vh!important;box-sizing:border-box}
+.account-screen.is-visible{position:fixed!important;inset:0!important;display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:30!important}
+#loginScreen.is-visible{display:flex!important}
+#registerScreen.registration-screen.is-visible{display:flex!important;align-items:stretch!important;justify-content:flex-end!important}
+#recoveryScreen.recovery-screen.is-visible{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;background:rgba(7,8,10,.64)!important}
+#recoveryCodeScreen.recovery-code-screen.is-visible{display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(7,8,10,.72)!important}
+#banScreen.ban-screen.is-visible{display:flex!important;align-items:center!important;justify-content:center!important}
+#registerScreen .register-side-panel{height:100%!important;max-height:100vh!important;overflow-y:auto!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#recoveryScreen .recovery-layout{position:relative;z-index:2}
+#recoveryScreen>.topbar,#recoveryScreen>.footer{position:relative;z-index:2}
+#recoveryScreen .recovery-card{background:rgba(17,16,15,.90)!important;border-color:rgba(237,138,34,.65)!important;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+
+
+/* v21 — unify every account state with the cinematic login visual language */
+:root{--srp-orange:#ed8a22;--srp-orange2:#ffad3c}
+#registerScreen .register-side-panel{
+ background:rgba(17,16,15,.84)!important;
+ border-left:1px solid rgba(237,138,34,.68)!important;
+ box-shadow:-18px 0 70px rgba(0,0,0,.5)!important;
+ backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important;
+}
+#registerScreen .side-panel-top{border-bottom:1px solid rgba(237,138,34,.24)!important}
+#registerScreen .side-panel-content h3{color:#f7f4ef;letter-spacing:.4px}
+#registerScreen .side-panel-content .card-subtitle{color:#c6c0b9}
+#registerScreen .side-panel-content label{color:#d7d1c8}
+#registerScreen .side-panel-content input,#registerScreen .side-panel-content textarea{
+ background:rgba(4,5,6,.64)!important;border:1px solid rgba(255,255,255,.25)!important;
+ border-radius:11px!important;color:#fff!important;
+}
+#registerScreen .side-panel-content input:focus,#registerScreen .side-panel-content textarea:focus{border-color:var(--srp-orange)!important}
+#registerScreen .gender-choice{border:1px solid rgba(255,255,255,.24)!important;background:rgba(4,5,6,.55)!important;color:#ddd!important;border-radius:9px!important}
+#registerScreen .gender-choice.selected{border-color:var(--srp-orange)!important;background:rgba(237,138,34,.17)!important;color:#ffb34c!important}
+#registerScreen .profile-step-line .step-dot.active{background:var(--srp-orange)!important;box-shadow:0 0 9px rgba(237,138,34,.6)}
+#registerScreen .login-button,.recovery-card .login-button,.recovery-code-card .login-button,.ban-card .login-button{
+ border:1px solid #ffad3c!important;border-radius:12px!important;
+ background:linear-gradient(100deg,#c96a0d,#ed8a22 52%,#b95c08)!important;
+ box-shadow:0 6px 20px rgba(209,105,14,.22)!important;color:#fff!important;
+}
+#registerScreen .text-back,.register-side-panel .back-button{color:#ffad3c!important}
+#registerScreen .side-panel-footer{border-top:1px solid rgba(237,138,34,.22)!important;color:#bdb5aa!important}
+
+/* Recovery, recovery-code and ban screens share the same centered glass card */
+#recoveryScreen.recovery-screen.is-visible{background:rgba(5,7,10,.22)!important}
+#recoveryScreen .recovery-intro{display:none!important}
+#recoveryScreen .recovery-layout{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:min(590px,92vw)!important;margin:auto!important;padding:20px!important;
+}
+#recoveryScreen .recovery-card{
+ width:100%!important;box-sizing:border-box!important;padding:clamp(23px,3vw,36px)!important;
+ border-radius:22px!important;background:rgba(17,16,15,.84)!important;
+ border:1px solid rgba(237,138,34,.68)!important;
+ box-shadow:0 18px 70px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important;
+}
+#recoveryScreen .recovery-card h3,#recoveryCodeScreen .recovery-code-card h3{color:#f7f4ef;letter-spacing:.4px}
+#recoveryScreen .recovery-card .card-subtitle,#recoveryCodeScreen .recovery-code-card .card-subtitle{color:#c6c0b9}
+#recoveryScreen .recovery-card input{
+ height:50px!important;border-radius:12px!important;background:rgba(4,5,6,.64)!important;
+ border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;
+}
+#recoveryScreen .recovery-card input:focus{border-color:var(--srp-orange)!important}
+#recoveryScreen .recovery-card .show-password{color:#ffad3c!important}
+#recoveryCodeScreen.recovery-code-screen.is-visible{background:rgba(5,7,10,.22)!important}
+#recoveryCodeScreen .recovery-code-card{
+ width:min(590px,92vw)!important;box-sizing:border-box!important;padding:clamp(23px,3vw,36px)!important;
+ border-radius:22px!important;background:rgba(17,16,15,.84)!important;
+ border:1px solid rgba(237,138,34,.68)!important;
+ box-shadow:0 18px 70px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important;
+}
+#recoveryCodeScreen .one-time-code{border:1px dashed var(--srp-orange)!important;border-radius:12px!important;background:rgba(4,5,6,.64)!important;color:#ffb34c!important}
+#recoveryCodeScreen .copy-code-button{border:1px solid rgba(237,138,34,.65)!important;border-radius:9px!important;color:#ffad3c!important}
+#banScreen.ban-screen.is-visible{background:rgba(5,7,10,.24)!important}
+#banScreen .ban-card{
+ width:min(590px,92vw)!important;box-sizing:border-box!important;padding:clamp(23px,3vw,36px)!important;
+ border-radius:22px!important;background:rgba(17,16,15,.86)!important;
+ border:1px solid rgba(237,138,34,.68)!important;
+ box-shadow:0 18px 70px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important;
+}
+#banScreen .ban-symbol{border-color:rgba(237,138,34,.75)!important;color:#ffad3c!important}
+#banScreen .ban-card h2 em{color:#ffad3c!important}
+#banScreen .ban-detail,#banScreen .ban-reason{border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important;background:rgba(4,5,6,.42)!important}
+#banScreen .ban-detail strong{color:#ffbd70!important}
+@media(max-width:700px){
+ #recoveryScreen .recovery-layout{width:94vw!important;padding:12px!important}
+ #recoveryScreen .recovery-card,#recoveryCodeScreen .recovery-code-card,#banScreen .ban-card{padding:22px!important}
+}
