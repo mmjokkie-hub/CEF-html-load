@@ -59,7 +59,22 @@
  if(toggle&&password)toggle.addEventListener('click',()=>{
    const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'HIDE':'SHOW';
  });
- if(form)form.addEventListener('submit',e=>{e.preventDefault();if(message)message.textContent='Account connection will be enabled during Pawn integration.';});
+ if(form)form.addEventListener('submit',e=>{
+   e.preventDefault();
+   const value=password?password.value:'';
+   if(value.length<1||value.length>32){if(message)message.textContent='Enter your account password (maximum 32 characters).';return;}
+   if(!window.cef||typeof window.cef.emit!=='function'){
+     if(message)message.textContent='Unable to reach the game server interface. Please reconnect.';
+     return;
+   }
+   // The Pawn bridge expects: 'h' followed by the password bytes as hex.
+   // Hex encoding keeps spaces and punctuation intact in CEF event arguments.
+   const bytes=new TextEncoder().encode(value);
+   let hex='';
+   for(const byte of bytes)hex+=byte.toString(16).padStart(2,'0');
+   if(message)message.textContent='Checking password with the server...';
+   window.cef.emit('auth_send','h'+hex);
+ });
  // Recovery screen is wired in the dedicated recovery module below.
  // Do not attach a placeholder click handler here.
 })();
