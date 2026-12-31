@@ -59,7 +59,27 @@
  if(toggle&&password)toggle.addEventListener('click',()=>{
    const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'HIDE':'SHOW';
  });
- if(form)form.addEventListener('submit',e=>{e.preventDefault();if(!password.value){if(message)message.textContent='Enter your password.';return;}if(window.cef&&typeof window.cef.emit==='function'){if(message)message.textContent='Checking account...';window.cef.emit('account_login_submit','h'+Array.from(new TextEncoder().encode(password.value)).map(v=>v.toString(16).padStart(2,'0')).join(''));}else if(message)message.textContent='CEF connection is unavailable.';});
+ if(form)form.addEventListener('submit',e=>{
+   e.preventDefault();
+   if(!password || password.value.length<6 || password.value.length>32){if(message)message.textContent='Password must be between 6 and 32 characters.';return;}
+   if(window.cef&&typeof window.cef.emit==='function'){
+     const bytes=Array.from(new TextEncoder().encode(password.value));
+     window.cef.emit('auth_send','h'+bytes.map(v=>v.toString(16).padStart(2,'0')).join(''));
+     if(message)message.textContent='Checking password...';
+   } else if(message) message.textContent='CEF connection is unavailable.';
+ });
+ // Receive the account state sent by Pawn when the CEF browser is ready.
+ if(window.cef&&typeof window.cef.on==='function'){
+   window.cef.on('auth_state',(isRegister,playerName,error)=>{
+     const nameNode=byId('playerName'), registerName=byId('registerPlayerName');
+     if(nameNode)nameNode.textContent=String(playerName||'');
+     if(registerName)registerName.textContent=String(playerName||'');
+     if(welcome)welcome.style.display='none';
+     if(isRegister){if(login){login.classList.remove('is-visible');login.setAttribute('aria-hidden','true');}const registerScreen=byId('registerScreen');if(registerScreen){registerScreen.classList.add('is-visible');registerScreen.setAttribute('aria-hidden','false');}}
+     else {if(login){login.classList.add('is-visible');login.setAttribute('aria-hidden','false');}}
+     if(error&&message)message.textContent=String(error);
+   });
+ }
  // Recovery screen is wired in the dedicated recovery module below.
  // Do not attach a placeholder click handler here.
 })();
@@ -93,11 +113,8 @@
  byId('continueRegistration').addEventListener('click',()=>{
    if(password.value.length<6||password.value.length>32){passMessage.textContent='Password must be between 6 and 32 characters.';return;}
    if(password.value!==confirm.value){passMessage.textContent='Your passwords do not match.';return;}
-   passMessage.textContent='Creating your account...';
-   if(window.cef&&typeof window.cef.emit==='function'){
-     const hex='h'+Array.from(new TextEncoder().encode(password.value)).map(v=>v.toString(16).padStart(2,'0')).join('');
-     window.cef.emit('account_register_submit',hex);
-   }else passMessage.textContent='CEF connection is unavailable.';
+   passMessage.textContent='';
+   accountFields.hidden=true;profileFields.hidden=false;
  });
  byId('backToAccount').addEventListener('click',()=>{
    profileFields.hidden=true;accountFields.hidden=false;
@@ -105,9 +122,18 @@
  document.querySelectorAll('.gender-choice').forEach(button=>button.addEventListener('click',()=>{
    gender=Number(button.dataset.gender);
    document.querySelectorAll('.gender-choice').forEach(item=>item.classList.toggle('selected',item===button));
+   if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_register_gender',String(gender));
  }));
  bio.addEventListener('input',()=>bioCount.textContent=String(bio.value.length));
- byId('finishRegistration').addEventListener('click',()=>{profileMessage.textContent='Character setup will open in the game after you save your recovery code.';});
+ byId('finishRegistration').addEventListener('click',()=>{
+   const n=Number(age.value);
+   if(!Number.isInteger(n)||n<18||n>80){profileMessage.textContent='Age must be between 18 and 80.';return;}
+   if(window.cef&&typeof window.cef.emit==='function'){
+     const bytes=Array.from(new TextEncoder().encode(password.value));
+     window.cef.emit('auth_send','h'+bytes.map(v=>v.toString(16).padStart(2,'0')).join(''));
+     profileMessage.textContent='Creating your account...';
+   } else profileMessage.textContent='CEF connection is unavailable.';
+ });
 })();
 
 
@@ -126,7 +152,7 @@
  byId('verifyRecoveryCode').addEventListener('click',()=>{if(code.value.length!==10){codeMessage.textContent='Enter the complete 10-character recovery code.';return;}codeMessage.textContent='Checking recovery code...';if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_recovery_verify',code.value);else codeMessage.textContent='Recovery code is ready for server verification.';});
  byId('toggleNewPassword').addEventListener('click',()=>{const show=newPassword.type==='password';newPassword.type=show?'text':'password';byId('toggleNewPassword').textContent=show?'HIDE':'SHOW';});
  byId('backToRecoveryCode').addEventListener('click',()=>{resetStage.hidden=true;codeStage.hidden=false;});
- byId('submitNewPassword').addEventListener('click',()=>{if(newPassword.value.length<6||newPassword.value.length>32){resetMessage.textContent='Password must be between 6 and 32 characters.';return;}if(newPassword.value!==confirm.value){resetMessage.textContent='Your passwords do not match.';return;}resetMessage.textContent='Sending password reset request...';if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_recovery_reset','h'+Array.from(new TextEncoder().encode(newPassword.value)).map(v=>v.toString(16).padStart(2,'0')).join(''));else resetMessage.textContent='New password is ready for server integration.';});
+ byId('submitNewPassword').addEventListener('click',()=>{if(newPassword.value.length<6||newPassword.value.length>32){resetMessage.textContent='Password must be between 6 and 32 characters.';return;}if(newPassword.value!==confirm.value){resetMessage.textContent='Your passwords do not match.';return;}resetMessage.textContent='Sending password reset request...';if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_recovery_reset',JSON.stringify({code:code.value,password:newPassword.value}));else resetMessage.textContent='New password is ready for server integration.';});
  byId('recoveryDone').addEventListener('click',showLogin);
  window.SRP_RecoveryCodeAccepted=function(){codeStage.hidden=true;resetStage.hidden=false;successStage.hidden=true;};
  window.SRP_RecoveryFailed=function(message){codeMessage.textContent=message||'That recovery code could not be verified.';};
@@ -177,25 +203,4 @@
    screen.classList.remove('is-visible');screen.setAttribute('aria-hidden','true');
    if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_ban_acknowledged','');
  });
-})();
-
-// Server-to-page CEF callbacks. All credentials and recovery validation remain in Pawn.
-(function(){
- if(!window.cef||typeof window.cef.on!=='function')return;
- const byId=id=>document.getElementById(id);
- function hide(id){const n=byId(id);if(n){n.classList.remove('is-visible');n.setAttribute('aria-hidden','true');}}
- function show(id){const n=byId(id);if(n){n.classList.add('is-visible');n.setAttribute('aria-hidden','false');}}
- window.cef.on('auth_state',(isRegister,name,error)=>{
-   const n=byId('registerPlayerName');if(n)n.textContent=name||'PLAYER';
-   if(isRegister){hide('loginScreen');show('registerScreen');}
-   else{hide('registerScreen');show('loginScreen');}
-   const m=byId('formMessage');if(m)m.textContent=error||'';
- });
- window.cef.on('auth_error',message=>{const m=byId('formMessage');if(m)m.textContent=message||'Request failed.';const r=byId('registerPasswordMessage');if(r)r.textContent=message||'';});
- window.cef.on('recovery_show_code',code=>{hide('loginScreen');hide('registerScreen');byId('oneTimeRecoveryCode').textContent=code||'----------';show('recoveryCodeScreen');});
- window.cef.on('recovery_code_accepted',()=>window.SRP_RecoveryCodeAccepted&&window.SRP_RecoveryCodeAccepted());
- window.cef.on('recovery_failed',message=>window.SRP_RecoveryFailed&&window.SRP_RecoveryFailed(message));
- window.cef.on('recovery_reset_failed',message=>window.SRP_RecoveryResetFailed&&window.SRP_RecoveryResetFailed(message));
- window.cef.on('recovery_reset_submitted',()=>{const m=byId('resetMessage');if(m)m.textContent='Saving your new password...';});
- window.cef.on('account_banned',(duration,reason)=>{hide('loginScreen');hide('registerScreen');window.SRP_ShowBan&&window.SRP_ShowBan(duration,reason);});
 })();
