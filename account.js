@@ -59,27 +59,7 @@
  if(toggle&&password)toggle.addEventListener('click',()=>{
    const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'HIDE':'SHOW';
  });
- if(form)form.addEventListener('submit',e=>{
-   e.preventDefault();
-   if(!password || password.value.length<6 || password.value.length>32){if(message)message.textContent='Password must be between 6 and 32 characters.';return;}
-   if(window.cef&&typeof window.cef.emit==='function'){
-     const bytes=Array.from(new TextEncoder().encode(password.value));
-     window.cef.emit('auth_send','h'+bytes.map(v=>v.toString(16).padStart(2,'0')).join(''));
-     if(message)message.textContent='Checking password...';
-   } else if(message) message.textContent='CEF connection is unavailable.';
- });
- // Receive the account state sent by Pawn when the CEF browser is ready.
- if(window.cef&&typeof window.cef.on==='function'){
-   window.cef.on('auth_state',(isRegister,playerName,error)=>{
-     const nameNode=byId('playerName'), registerName=byId('registerPlayerName');
-     if(nameNode)nameNode.textContent=String(playerName||'');
-     if(registerName)registerName.textContent=String(playerName||'');
-     if(welcome)welcome.style.display='none';
-     if(isRegister){if(login){login.classList.remove('is-visible');login.setAttribute('aria-hidden','true');}const registerScreen=byId('registerScreen');if(registerScreen){registerScreen.classList.add('is-visible');registerScreen.setAttribute('aria-hidden','false');}}
-     else {if(login){login.classList.add('is-visible');login.setAttribute('aria-hidden','false');}}
-     if(error&&message)message.textContent=String(error);
-   });
- }
+ if(form)form.addEventListener('submit',e=>{e.preventDefault();if(message)message.textContent='Account connection will be enabled during Pawn integration.';});
  // Recovery screen is wired in the dedicated recovery module below.
  // Do not attach a placeholder click handler here.
 })();
@@ -128,11 +108,24 @@
  byId('finishRegistration').addEventListener('click',()=>{
    const n=Number(age.value);
    if(!Number.isInteger(n)||n<18||n>80){profileMessage.textContent='Age must be between 18 and 80.';return;}
+   profileMessage.textContent='Creating test registration...';
+   // TEST ONLY: generate a temporary 10-character code locally until Pawn supplies the real code.
+   const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+   let testCode='';
+   if(window.crypto&&window.crypto.getRandomValues){
+     const bytes=new Uint8Array(10);window.crypto.getRandomValues(bytes);
+     for(const byte of bytes)testCode+=alphabet[byte%alphabet.length];
+   }else{
+     for(let i=0;i<10;i++)testCode+=alphabet[Math.floor(Math.random()*alphabet.length)];
+   }
    if(window.cef&&typeof window.cef.emit==='function'){
-     const bytes=Array.from(new TextEncoder().encode(password.value));
-     window.cef.emit('auth_send','h'+bytes.map(v=>v.toString(16).padStart(2,'0')).join(''));
-     profileMessage.textContent='Creating your account...';
-   } else profileMessage.textContent='CEF connection is unavailable.';
+     window.cef.emit('account_register_submit',JSON.stringify({password:password.value,age:n,gender,bio:bio.value,test_code:testCode}));
+   }
+   // Preview mode: show the code immediately so the registration flow can be tested without Pawn.
+   document.getElementById('oneTimeRecoveryCode').textContent=testCode;
+   const codeScreen=document.getElementById('recoveryCodeScreen');
+   codeScreen.classList.add('is-visible');codeScreen.setAttribute('aria-hidden','false');
+   profileMessage.textContent='';
  });
 })();
 
@@ -187,6 +180,27 @@
    if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_recovery_code_saved','');
  });
 })();
+
+// TEST recovery code screen handlers (real code will come from Pawn during integration).
+(function(){
+ const screen=document.getElementById('recoveryCodeScreen');
+ const code=document.getElementById('oneTimeRecoveryCode');
+ const message=document.getElementById('recoveryCodeMessage');
+ document.getElementById('copyRecoveryCode').addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(code.textContent);message.textContent='Code copied.';}
+   catch(e){message.textContent='Please select and copy the code.';}
+ });
+ document.getElementById('savedRecoveryCode').addEventListener('click',()=>{
+   screen.classList.remove('is-visible');screen.setAttribute('aria-hidden','true');
+   if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_recovery_code_saved','');
+ });
+})();
+
+// Notify the Pawn bridge that the CEF page has loaded. Without this handshake
+// the server's 20-second AW_Fallback timer would destroy the browser.
+window.addEventListener('load',function(){
+  if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('auth_ready','');
+});
 
 // Banned account display. Pawn supplies the exact duration and reason from Acc_ShowBan.
 (function(){
