@@ -61,6 +61,8 @@
  });
  if(form)form.addEventListener('submit',e=>{
    e.preventDefault();
+   const auth=window.srpAuthState||{};
+   if(auth.isRegister===true){if(message)message.textContent='No account yet. Tap Create account.';return;}
    const value=password?password.value:'';
    if(value.length<1||value.length>32){if(message)message.textContent='Enter your account password (maximum 32 characters).';return;}
    if(!window.cef||typeof window.cef.emit!=='function'){
@@ -91,9 +93,15 @@
  const bio=byId('characterBio'),bioCount=byId('bioCount'),profileMessage=byId('profileMessage');
  let gender=0;
  function showRegister(){
+   const auth=window.srpAuthState||{};
+   if(auth.isRegister===false){
+     const msg=byId('formMessage');if(msg)msg.textContent='You already have an account. Log in.';
+     return;
+   }
    login.classList.remove('is-visible');login.setAttribute('aria-hidden','true');
    reg.classList.add('is-visible');reg.setAttribute('aria-hidden','false');
    accountFields.hidden=false;profileFields.hidden=true;
+   const who=byId('registerPlayerName');if(who&&auth.name)who.textContent=auth.name;
    if(window.cef&&typeof window.cef.emit==='function')window.cef.emit('account_register_open','');
  }
  function showLogin(){
@@ -221,20 +229,27 @@ window.addEventListener('load',function(){
  });
 })();
 
-// The server says whether this player must log in or register.
+// Remember the server's account state, but never navigate automatically.
+// Navigation is controlled only by the player's Login / Create account taps.
 (function(){
  const byId=id=>document.getElementById(id);
  const c=byId('confirmPassword'); if(c){const box=c.closest('label')||c; box.style.display='none';}
+ window.srpAuthState={isRegister:null,name:''};
  if(!window.cef||typeof window.cef.on!=='function')return;
  window.cef.on('auth_state',function(isRegister,name,error){
-   const reg=Number(isRegister)===1, text=String(error||'').replace(/\{[0-9A-Fa-f]{6}\}/g,'').trim();
-   ['welcomeScreen','loginScreen','registerScreen'].forEach(id=>{
-     const el=byId(id), on=id===(reg?'registerScreen':'loginScreen'); if(!el)return;
-     el.classList.toggle('is-visible',on); el.setAttribute('aria-hidden',on?'false':'true');
-   });
-   const who=byId('registerPlayerName'); if(who)who.textContent=name;
-   const msg=byId(reg?'registerPasswordMessage':'formMessage'); if(msg)msg.textContent=text;
-   if(reg&&text){byId('registerAccountFields').hidden=false;byId('registerProfileFields').hidden=true;}
+   const state=window.srpAuthState||(window.srpAuthState={isRegister:null,name:''});
+   state.isRegister=Number(isRegister)===1;
+   state.name=String(name||'');
+   const text=String(error||'').replace(/\\{[0-9A-Fa-f]{6}\\}/g,'').trim();
+   const who=byId('registerPlayerName');if(who&&state.name)who.textContent=state.name;
+   if(!text)return;
+   // Keep the currently displayed form open and show the server error there.
+   const reg=byId('registerScreen'),login=byId('loginScreen');
+   if(reg&&reg.classList.contains('is-visible')){
+     const msg=byId('registerPasswordMessage');if(msg)msg.textContent=text;
+   }else{
+     const msg=byId('formMessage');if(msg)msg.textContent=text;
+   }
  });
 })();
 
